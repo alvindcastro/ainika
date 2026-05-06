@@ -1,0 +1,31 @@
+# Ainika Audit Progress Log (OpenAI Codex)
+Started: 2026-05-06
+Environment: WSL
+Purpose: Deep code audit - document all evidence-backed broken logic, unfinished behavior, code slop, dead ends, stubs, skeleton code, WSL portability issues, read-only boundary risks, and things that will break.
+Output: .ainika/audit-loop/audit/*.md files
+PRD: .ainika/audit-loop/prd.json
+Runner: .ainika/audit-loop/ainika.sh
+---
+
+## Audit Checklist
+- [ ] AINIKA-AUDIT-001: Repository Bootstrap Deep Audit
+- [ ] AINIKA-AUDIT-002: WSL Filesystem And Path Compatibility Deep Audit
+- [ ] AINIKA-AUDIT-003: Audit Runner Shell Safety Deep Audit
+- [ ] AINIKA-AUDIT-004: Codex CLI Integration Deep Audit
+- [ ] AINIKA-AUDIT-005: Read-Only Boundary And Mutation Deep Audit
+- [ ] AINIKA-AUDIT-006: PRD Schema And Story State Deep Audit
+- [ ] AINIKA-AUDIT-007: Audit Agent Instructions Deep Audit
+- [ ] AINIKA-AUDIT-008: Security And Credential Exposure Deep Audit
+- [ ] AINIKA-AUDIT-009: Logging And Generated Artifact Deep Audit
+- [ ] AINIKA-AUDIT-010: Progress And Circuit Breaker Deep Audit
+- [ ] AINIKA-AUDIT-011: Output Report Contract Deep Audit
+- [ ] AINIKA-AUDIT-012: Web Search And External Research Policy Deep Audit
+- [ ] AINIKA-AUDIT-013: Documentation And Operator UX Deep Audit
+- [ ] AINIKA-AUDIT-014: Environment And Config Deep Audit
+- [ ] AINIKA-AUDIT-015: Error Handling And Failure Modes Deep Audit
+- [ ] AINIKA-AUDIT-016: Cross-Platform Portability Deep Audit
+- [ ] AINIKA-AUDIT-017: Git Hygiene And Ignored Files Deep Audit
+- [ ] AINIKA-AUDIT-018: Testing And CI Readiness Deep Audit
+- [ ] AINIKA-AUDIT-019: Dead Code And Unused Scaffolding Deep Audit
+- [ ] AINIKA-AUDIT-020: Final Consolidation And Index
+---

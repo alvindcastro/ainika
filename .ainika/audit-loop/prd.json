@@ -1,0 +1,577 @@
+{
+  "project": "Ainika Deep Audit Loop",
+  "schema_version": 1,
+  "branchName": "main",
+  "description": "Pure audit loop - NO FIXES. Exhaustively document evidence-backed broken logic, unfinished behavior, code slop, dead ends, stubs, skeleton code, WSL portability issues, read-only boundary risks, and things that will break. Write findings to .ainika/audit-loop/audit/*.md files.",
+  "environment": {
+    "runtime": "WSL",
+    "repo_root_hint": "/mnt/c/Users/alvin/GolandProjects/ainika",
+    "notes": [
+      "This repository is being operated from WSL.",
+      ".codex is a read-only placeholder in this workspace, so Ainika audit artifacts live under .ainika/audit-loop."
+    ]
+  },
+  "verification_commands": {
+    "shell_syntax": "bash -n .ainika/audit-loop/ainika.sh",
+    "prd_json": "jq . .ainika/audit-loop/prd.json >/dev/null",
+    "startup_smoke": ".ainika/audit-loop/ainika.sh 0 --skip-security-check --skip-model-check --no-search"
+  },
+  "stories": [
+    {
+      "id": "AINIKA-AUDIT-001",
+      "title": "Repository Bootstrap Deep Audit",
+      "description": "Exhaustively audit the current repository bootstrap state for contributor-readiness and missing baseline project files.",
+      "priority": 1,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/01-repository-bootstrap.md",
+      "scope": {
+        "include": [
+          ".",
+          ".ainika/**",
+          "README.md",
+          "LICENSE",
+          "CONTRIBUTING.md",
+          "Makefile",
+          "go.mod",
+          "package.json",
+          ".gitignore"
+        ],
+        "exclude": [
+          ".git/**",
+          ".idea/**",
+          ".ainika/audit-loop/audit/*.md",
+          ".ainika/audit-loop/events.log",
+          ".ainika/audit-loop/run.log",
+          ".ainika/audit-loop/.story-attempts",
+          ".ainika/audit-loop/.last-story",
+          ".ainika/audit-loop/.model-check.log"
+        ]
+      },
+      "prompt": "Audit repository bootstrap quality. Identify missing baseline files, unclear setup assumptions, absent build/test entrypoints, generated artifacts that should not be tracked, and anything that would block another engineer from safely contributing.",
+      "acceptance_criteria": [
+        "Created audit/01-repository-bootstrap.md with all evidence-backed findings",
+        "Every available bootstrap file in scope examined or listed under Files Not Examined",
+        "Each finding has severity, category, file path, line number when available, safe code excerpt, and impact"
+      ],
+      "notes": "DO NOT FIX ANYTHING. This repo is currently minimal and WSL-backed. Treat missing expected repo files as findings only when their absence creates a concrete operability, auditability, or contributor-readiness risk."
+    },
+    {
+      "id": "AINIKA-AUDIT-002",
+      "title": "WSL Filesystem And Path Compatibility Deep Audit",
+      "description": "Exhaustively audit WSL-specific path, permission, mount, and filesystem assumptions.",
+      "priority": 2,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/02-wsl-filesystem-paths.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/README.md",
+          ".ainika/audit-loop/CODEX.md",
+          ".ainika/audit-loop/prd.json",
+          ".ainika/audit-loop/.gitignore"
+        ],
+        "exclude": [
+          ".git/**",
+          ".idea/**",
+          ".ainika/audit-loop/audit/*.md",
+          ".ainika/audit-loop/*.log",
+          ".ainika/audit-loop/.story-attempts"
+        ]
+      },
+      "prompt": "Audit all WSL assumptions and filesystem behavior. Focus on /mnt/c paths, Linux command compatibility, Windows filesystem permissions, executable bits, path quoting, read-only .codex behavior, CRLF risk, and commands that behave differently under WSL versus native Linux.",
+      "acceptance_criteria": [
+        "Created audit/02-wsl-filesystem-paths.md with all WSL-specific findings",
+        "Report covers path construction, permissions, shell portability, generated files, and operator commands",
+        "All affected files and line numbers are listed"
+      ],
+      "notes": "DO NOT FIX ANYTHING. The operator has explicitly stated this runs in WSL. Document every WSL-specific risk or assumption, even if low severity."
+    },
+    {
+      "id": "AINIKA-AUDIT-003",
+      "title": "Audit Runner Shell Safety Deep Audit",
+      "description": "Exhaustively audit ainika.sh for shell safety, quoting, temporary files, traps, command failures, and unsafe assumptions.",
+      "priority": 3,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/03-runner-shell-safety.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh"
+        ],
+        "exclude": []
+      },
+      "prompt": "Audit the shell runner line by line. Look for broken logic, pipefail issues, command substitution hazards, unsafe temp files, stale state reuse, missing cleanup, quoting issues, hidden failures, non-portable commands, unsafe reads, destructive behavior, and any code path that can mark a story passed incorrectly.",
+      "acceptance_criteria": [
+        "Created audit/03-runner-shell-safety.md with all shell safety findings",
+        "Every line of ainika.sh examined",
+        "Report explicitly covers temp files, traps, jq writes, lock behavior, argument parsing, and Codex invocation"
+      ],
+      "notes": "DO NOT FIX ANYTHING. Include low-severity shell slop when evidence-backed. Do not suggest patches; only document the problem and impact."
+    },
+    {
+      "id": "AINIKA-AUDIT-004",
+      "title": "Codex CLI Integration Deep Audit",
+      "description": "Exhaustively audit the Codex CLI invocation contract and compatibility assumptions.",
+      "priority": 4,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/04-codex-cli-integration.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/README.md",
+          ".ainika/audit-loop/CODEX.md"
+        ],
+        "exclude": [
+          ".ainika/audit-loop/run.log",
+          ".ainika/audit-loop/events.log"
+        ]
+      },
+      "prompt": "Audit Codex CLI integration. Verify argument ordering, read-only sandbox usage, approval policy, model and reasoning config, --search behavior, --output-last-message usage, --ephemeral behavior, stdin prompt behavior, model preflight, and assumptions that could break across Codex CLI versions.",
+      "acceptance_criteria": [
+        "Created audit/04-codex-cli-integration.md with all Codex integration findings",
+        "Report distinguishes local CLI evidence from version-sensitive claims",
+        "External references are included only if web research is used"
+      ],
+      "notes": "DO NOT FIX ANYTHING. If web research is enabled, prefer official OpenAI/Codex documentation for version-sensitive claims. If disabled, state that current-version claims were not verified externally."
+    },
+    {
+      "id": "AINIKA-AUDIT-005",
+      "title": "Read-Only Boundary And Mutation Deep Audit",
+      "description": "Exhaustively audit whether the agent and wrapper mutation boundaries are clear and enforceable.",
+      "priority": 5,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/05-read-only-boundary.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/CODEX.md",
+          ".ainika/audit-loop/README.md",
+          ".ainika/audit-loop/prd.json",
+          ".ainika/audit-loop/.gitignore"
+        ],
+        "exclude": [
+          ".git/**",
+          ".idea/**"
+        ]
+      },
+      "prompt": "Audit read-only guarantees. Identify every place the wrapper writes files, every place the agent is told not to write, any ambiguity between agent read-only behavior and wrapper artifact writes, and any risk that source files could be modified accidentally.",
+      "acceptance_criteria": [
+        "Created audit/05-read-only-boundary.md with all read-only boundary findings",
+        "Report enumerates all intentional wrapper writes",
+        "Report identifies any unclear or unsafe mutation boundary"
+      ],
+      "notes": "DO NOT FIX ANYTHING. The agent runs read-only, but the wrapper writes reports, logs, progress, attempts, lock state, and PRD state. Treat unclear documentation of that split as a finding."
+    },
+    {
+      "id": "AINIKA-AUDIT-006",
+      "title": "PRD Schema And Story State Deep Audit",
+      "description": "Exhaustively audit prd.json schema, story selection, output_file handling, and pass/skip state behavior.",
+      "priority": 6,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/06-prd-schema-state.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/prd.json",
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/progress.txt"
+        ],
+        "exclude": [
+          ".ainika/audit-loop/.story-attempts",
+          ".ainika/audit-loop/.last-story"
+        ]
+      },
+      "prompt": "Audit the PRD schema and story lifecycle. Look for schema drift, missing required fields, unsafe output_file values, priority sorting issues, pass/skip mutation risks, progress mismatch, story scopes that cannot be fulfilled, and final index dependencies.",
+      "acceptance_criteria": [
+        "Created audit/06-prd-schema-state.md with all PRD and state findings",
+        "Every story is examined for output_file, priority, scope, prompt, acceptance criteria, and feasibility",
+        "Report identifies any mismatch between prd.json, progress.txt, README, CODEX.md, and ainika.sh"
+      ],
+      "notes": "DO NOT FIX ANYTHING. This runner expects .stories, not Ralph's .userStories. Treat any lingering Ralph path or schema language as a finding."
+    },
+    {
+      "id": "AINIKA-AUDIT-007",
+      "title": "Audit Agent Instructions Deep Audit",
+      "description": "Exhaustively audit CODEX.md for prompt safety, clarity, contradictions, output quality, and document-everything behavior.",
+      "priority": 7,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/07-agent-instructions.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/CODEX.md",
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/prd.json"
+        ],
+        "exclude": []
+      },
+      "prompt": "Audit the audit-agent instructions. Look for contradictory rules, impossible requirements, missing safety instructions, weak evidence standards, output-format ambiguity, nested Markdown problems, web research ambiguity, secret leakage risk, and document-everything mode gaps.",
+      "acceptance_criteria": [
+        "Created audit/07-agent-instructions.md with all prompt/instruction findings",
+        "Report covers safety, scope, web research, output format, evidence quality, and stop condition",
+        "Report lists every contradiction or ambiguity found"
+      ],
+      "notes": "DO NOT FIX ANYTHING. Include low-severity wording or formatting issues only when they can affect audit quality, safety, or operator interpretation."
+    },
+    {
+      "id": "AINIKA-AUDIT-008",
+      "title": "Security And Credential Exposure Deep Audit",
+      "description": "Exhaustively audit security controls, credential exposure risks, secret redaction, and sensitive artifact handling.",
+      "priority": 8,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/08-security-credentials.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/CODEX.md",
+          ".ainika/audit-loop/README.md",
+          ".ainika/audit-loop/.gitignore",
+          ".ainika/audit-loop/prd.json"
+        ],
+        "exclude": [
+          ".git/**",
+          ".idea/**",
+          ".ainika/audit-loop/*.log",
+          ".ainika/audit-loop/.model-check.log",
+          ".ainika/audit-loop/.story-attempts"
+        ]
+      },
+      "prompt": "Audit for security and credential exposure. Look for environment variables that should be checked, log/report leakage paths, web-search exfiltration risk, secrets in generated artifacts, missing redaction instructions, unsafe defaults, and private data handling problems.",
+      "acceptance_criteria": [
+        "Created audit/08-security-credentials.md with all security findings",
+        "Report redacts any sensitive values if encountered",
+        "Report distinguishes confirmed leakage from potential exposure paths"
+      ],
+      "notes": "DO NOT FIX ANYTHING. Never quote secret values. If logs or local files contain sensitive data, only identify the file and key/context safely."
+    },
+    {
+      "id": "AINIKA-AUDIT-009",
+      "title": "Logging And Generated Artifact Deep Audit",
+      "description": "Exhaustively audit log files, generated state files, ignore rules, and artifact lifecycle.",
+      "priority": 9,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/09-logging-artifacts.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/.gitignore",
+          ".ainika/audit-loop/README.md",
+          ".ainika/audit-loop/events.log",
+          ".ainika/audit-loop/run.log",
+          ".ainika/audit-loop/.story-attempts"
+        ],
+        "exclude": [
+          ".git/**",
+          ".idea/**"
+        ]
+      },
+      "prompt": "Audit logging and artifacts. Look for stale generated files, files that should be ignored but are not, files that should be tracked but are ignored, log growth risks, sensitive log content risk, failed cleanup, temp-file leftovers, and confusing operator visibility.",
+      "acceptance_criteria": [
+        "Created audit/09-logging-artifacts.md with all artifact findings",
+        "Report lists every generated file observed or expected",
+        "Report identifies gitignore mismatches and retention risks"
+      ],
+      "notes": "DO NOT FIX ANYTHING. You may inspect generated logs, but redact any sensitive content and avoid quoting large log blocks."
+    },
+    {
+      "id": "AINIKA-AUDIT-010",
+      "title": "Progress And Circuit Breaker Deep Audit",
+      "description": "Exhaustively audit progress tracking, attempts tracking, skip behavior, and loop completion semantics.",
+      "priority": 10,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/10-progress-circuit-breaker.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/progress.txt",
+          ".ainika/audit-loop/prd.json",
+          ".ainika/audit-loop/.story-attempts"
+        ],
+        "exclude": [
+          ".git/**",
+          ".idea/**"
+        ]
+      },
+      "prompt": "Audit progress and circuit-breaker behavior. Look for off-by-one attempt bugs, stale attempt state, skipped stories being treated as passed, progress checkbox drift, all-complete detection errors, zero-iteration behavior, max-iteration behavior, and recovery after failures.",
+      "acceptance_criteria": [
+        "Created audit/10-progress-circuit-breaker.md with all progress and circuit-breaker findings",
+        "Report covers pass, skip, retry, failure, zero-iteration, and max-iteration paths",
+        "Report identifies any state file that can become stale or misleading"
+      ],
+      "notes": "DO NOT FIX ANYTHING. Treat state machine ambiguity as a finding when it can mislead an operator or lose audit work."
+    },
+    {
+      "id": "AINIKA-AUDIT-011",
+      "title": "Output Report Contract Deep Audit",
+      "description": "Exhaustively audit report format, output_file validation, report persistence, and final-message handling.",
+      "priority": 11,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/11-output-report-contract.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/CODEX.md",
+          ".ainika/audit-loop/prd.json",
+          ".ainika/audit-loop/README.md"
+        ],
+        "exclude": [
+          ".ainika/audit-loop/audit/*.md"
+        ]
+      },
+      "prompt": "Audit the report output contract. Look for unsafe output_file validation, stale last-message reuse, empty-report handling, report format ambiguity, mismatch between output paths in docs and PRD, final completion signal leakage, and final index assumptions.",
+      "acceptance_criteria": [
+        "Created audit/11-output-report-contract.md with all output contract findings",
+        "Report covers output path validation, final-message persistence, markdown format, and completion signal handling",
+        "Every report-path mismatch is listed"
+      ],
+      "notes": "DO NOT FIX ANYTHING. Output files must remain under audit/*.md relative to .ainika/audit-loop."
+    },
+    {
+      "id": "AINIKA-AUDIT-012",
+      "title": "Web Search And External Research Policy Deep Audit",
+      "description": "Exhaustively audit web-search behavior, source requirements, and exfiltration boundaries.",
+      "priority": 12,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/12-web-search-policy.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/CODEX.md",
+          ".ainika/audit-loop/README.md",
+          ".ainika/audit-loop/prd.json"
+        ],
+        "exclude": []
+      },
+      "prompt": "Audit web-search policy and integration. Look for unsafe default search behavior, missing disabled-search guidance, missing source-quality requirements, version-sensitive claims without external verification, private repo exfiltration risk, and report citation gaps.",
+      "acceptance_criteria": [
+        "Created audit/12-web-search-policy.md with all web-search findings",
+        "Report covers default search behavior, --no-search, source attribution, and sensitive data boundaries",
+        "External references are included only if used"
+      ],
+      "notes": "DO NOT FIX ANYTHING. This is a policy and integration audit; do not browse unless needed for current Codex/OpenAI behavior or other version-sensitive claims."
+    },
+    {
+      "id": "AINIKA-AUDIT-013",
+      "title": "Documentation And Operator UX Deep Audit",
+      "description": "Exhaustively audit README and operator instructions for clarity, correctness, and WSL-specific usability.",
+      "priority": 13,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/13-documentation-operator-ux.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/README.md",
+          ".ainika/audit-loop/CODEX.md",
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/prd.json",
+          ".ainika/audit-loop/progress.txt"
+        ],
+        "exclude": []
+      },
+      "prompt": "Audit documentation and operator UX. Look for missing prerequisites, wrong commands, WSL-specific gaps, unclear flags, missing troubleshooting, stale Ralph/Codex references, unclear generated-file behavior, and docs that contradict the runner.",
+      "acceptance_criteria": [
+        "Created audit/13-documentation-operator-ux.md with all documentation findings",
+        "Report covers README, CODEX.md, PRD language, progress tracking, and runner help text",
+        "Every command mismatch or missing operator instruction is listed"
+      ],
+      "notes": "DO NOT FIX ANYTHING. Treat documentation mismatches as findings when they can cause wrong operator behavior."
+    },
+    {
+      "id": "AINIKA-AUDIT-014",
+      "title": "Environment And Config Deep Audit",
+      "description": "Exhaustively audit environment variable handling, config defaults, and operator overrides.",
+      "priority": 14,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/14-environment-config.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/README.md",
+          ".ainika/audit-loop/prd.json",
+          ".ainika/audit-loop/CODEX.md"
+        ],
+        "exclude": []
+      },
+      "prompt": "Audit environment and config handling. Look for env vars used but undocumented, documented but unused vars, unsafe defaults, missing validation, model pin conflicts, approval policy risks, REPO_ROOT assumptions, PRD_FILE overrides, and credential preflight coverage gaps.",
+      "acceptance_criteria": [
+        "Created audit/14-environment-config.md with all config findings",
+        "Report lists every environment variable observed in code or docs",
+        "Report identifies missing validation, unsafe defaults, and docs drift"
+      ],
+      "notes": "DO NOT FIX ANYTHING. Include low-severity env naming or documentation inconsistencies in document-everything mode."
+    },
+    {
+      "id": "AINIKA-AUDIT-015",
+      "title": "Error Handling And Failure Modes Deep Audit",
+      "description": "Exhaustively audit failure handling for jq, Codex, filesystem, locks, logs, prompts, and state mutation.",
+      "priority": 15,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/15-error-handling-failure-modes.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh"
+        ],
+        "exclude": []
+      },
+      "prompt": "Audit error handling and failure modes. Look for missing error checks, swallowed failures, cleanup gaps, partial writes, non-atomic updates, lock cleanup problems, invalid JSON behavior, missing command behavior, prompt build failures, and Codex output failures.",
+      "acceptance_criteria": [
+        "Created audit/15-error-handling-failure-modes.md with all failure-mode findings",
+        "Every command that can fail is considered",
+        "Report identifies which failures stop the loop, continue the loop, or corrupt/mislead state"
+      ],
+      "notes": "DO NOT FIX ANYTHING. Focus on actual control flow and shell semantics, not hypothetical behavior without code evidence."
+    },
+    {
+      "id": "AINIKA-AUDIT-016",
+      "title": "Cross-Platform Portability Deep Audit",
+      "description": "Exhaustively audit portability across WSL, Linux, macOS, and Windows-hosted filesystems.",
+      "priority": 16,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/16-cross-platform-portability.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/README.md",
+          ".ainika/audit-loop/CODEX.md",
+          ".ainika/audit-loop/prd.json"
+        ],
+        "exclude": []
+      },
+      "prompt": "Audit cross-platform portability. Look for Linux-only behavior, macOS incompatibilities, WSL quirks, Windows path issues, command availability assumptions, sed/date/mktemp differences, chmod/executable-bit behavior, line-ending risk, and docs that imply unsupported platforms.",
+      "acceptance_criteria": [
+        "Created audit/16-cross-platform-portability.md with all portability findings",
+        "Report explicitly covers WSL, Linux, macOS, and Windows-hosted filesystem behavior",
+        "Report distinguishes current WSL risk from non-WSL portability risk"
+      ],
+      "notes": "DO NOT FIX ANYTHING. The current operating assumption is WSL, but document other platform risks if the docs imply portability."
+    },
+    {
+      "id": "AINIKA-AUDIT-017",
+      "title": "Git Hygiene And Ignored Files Deep Audit",
+      "description": "Exhaustively audit tracked/untracked/ignored state and generated artifact hygiene.",
+      "priority": 17,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/17-git-hygiene.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/.gitignore",
+          ".ainika/audit-loop/README.md",
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/prd.json",
+          ".ainika/audit-loop/progress.txt",
+          ".gitignore"
+        ],
+        "exclude": [
+          ".git/**",
+          ".idea/**"
+        ]
+      },
+      "prompt": "Audit git hygiene. Look for generated files that should be ignored, source files accidentally ignored, missing root .gitignore rules, IDE files, log files, audit reports, lock files, temp files, and state files that can pollute commits.",
+      "acceptance_criteria": [
+        "Created audit/17-git-hygiene.md with all git hygiene findings",
+        "Report includes current git status evidence",
+        "Report lists every generated artifact category and whether it is ignored"
+      ],
+      "notes": "DO NOT FIX ANYTHING. You may use read-only git status commands. Do not mutate git state."
+    },
+    {
+      "id": "AINIKA-AUDIT-018",
+      "title": "Testing And CI Readiness Deep Audit",
+      "description": "Exhaustively audit available verification commands, missing tests, and CI readiness.",
+      "priority": 18,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/18-testing-ci-readiness.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/ainika.sh",
+          ".ainika/audit-loop/prd.json",
+          ".ainika/audit-loop/README.md",
+          ".github/**",
+          "Makefile",
+          "package.json",
+          "go.mod"
+        ],
+        "exclude": [
+          ".git/**",
+          ".idea/**"
+        ]
+      },
+      "prompt": "Audit testing and CI readiness. Look for absent CI, missing syntax checks, missing PRD validation, no automated smoke test, no shell linting, no test harness for runner failure modes, no documentation for verification, and commands that assume unavailable tools.",
+      "acceptance_criteria": [
+        "Created audit/18-testing-ci-readiness.md with all testing and CI findings",
+        "Report lists available verification commands or confirms absence",
+        "Report identifies critical behavior that lacks automated coverage"
+      ],
+      "notes": "DO NOT FIX ANYTHING. Running read-only checks is allowed only if they do not mutate files or require network access."
+    },
+    {
+      "id": "AINIKA-AUDIT-019",
+      "title": "Dead Code And Unused Scaffolding Deep Audit",
+      "description": "Exhaustively audit dead code, unused fields, stale references, and orphan scaffolding.",
+      "priority": 19,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/19-dead-code-unused-scaffolding.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/**"
+        ],
+        "exclude": [
+          ".ainika/audit-loop/audit/*.md",
+          ".ainika/audit-loop/events.log",
+          ".ainika/audit-loop/run.log",
+          ".ainika/audit-loop/.story-attempts",
+          ".ainika/audit-loop/.last-story",
+          ".ainika/audit-loop/.model-check.log",
+          ".ainika/audit-loop/.ainika.lock/**"
+        ]
+      },
+      "prompt": "Audit dead code and unused scaffolding. Look for unused environment variables, PRD fields not consumed by the runner, stale Ralph references, unused files, unused progress state, duplicate documentation, unreachable branches, and fields that imply unsupported behavior.",
+      "acceptance_criteria": [
+        "Created audit/19-dead-code-unused-scaffolding.md with all dead-code findings",
+        "Report covers script functions, PRD fields, docs, progress state, and ignored files",
+        "Every confirmed stale or unused reference is listed"
+      ],
+      "notes": "DO NOT FIX ANYTHING. Treat intentionally future-facing fields as Needs Verification unless the docs claim they currently work."
+    },
+    {
+      "id": "AINIKA-AUDIT-020",
+      "title": "Final Consolidation And Index",
+      "description": "Create a master index of all Ainika audit findings and summary statistics.",
+      "priority": 20,
+      "passes": false,
+      "document_everything": true,
+      "output_file": "audit/00-INDEX.md",
+      "scope": {
+        "include": [
+          ".ainika/audit-loop/audit/*.md"
+        ],
+        "exclude": [
+          ".ainika/audit-loop/audit/.gitkeep"
+        ]
+      },
+      "prompt": "Read all audit/*.md reports created by previous Ainika audit stories. Create a consolidated index with executive summary, total findings count, breakdown by severity, breakdown by category, top 10 most critical findings, and a table of contents linking to every audit file.",
+      "acceptance_criteria": [
+        "Created audit/00-INDEX.md with summary of all findings",
+        "Total counts by severity across all audit files",
+        "Top 10 most critical findings highlighted",
+        "List of all audit files with finding counts"
+      ],
+      "notes": "DO NOT FIX ANYTHING. If prior audit files are missing, document them under Files Not Examined and explain that consolidation is incomplete. Do not invent findings that are not present in prior reports."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+events.log
+run.log
+.model-check.log
+.story-attempts
+.last-story
+.ainika.lock/
+.attempts-*
+.prompt-*
+.last-message-*
+.prd-*
+.progress-*
